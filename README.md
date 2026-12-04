@@ -1,6 +1,6 @@
 # Kryptonite Profile
 
-**Live → https://offport.github.io/kryptonite-profile/**
+**Live → https://offport.github.io/KryptoniteProfile/**
 
 A single-page, static backtest for **BTC, ETH, XRP, SOL, PAXG, XAUT, PANW** (Palo Alto Networks stock) **and the S&P 500** (via the SPY ETF). You log the
 purchases you actually made - coin, what you spent, and the date - and the app looks
@@ -27,6 +27,30 @@ Entries on a phone, and a first visit — no vault exists yet, so the page asks 
 - **Buy entries.** Each entry = coin + amount + purchase date, typed in the currency
   selected in the corner (AED / CAD / USDT). The app fetches the daily close for that
   exact date and values the holding as `amount x price(now) / price(buy date)`.
+  Optionally type the **price you paid** per unit (same currency): it then replaces the
+  market close as the buy price, marked PAID in the list and the breakdown, with the
+  close shown beside it for comparison.
+- **Import / export trades.** *Import trades* on the Entries tab reads a plain JSON file and
+  adds one entry per trade; *Export trades* writes your entries in the same format
+  (readable, not encrypted; use Backup for a safe copy). A file is a list, or an object
+  with a `trades` list:
+
+  ```json
+  [
+    { "sym": "BTC", "amount": 1000, "currency": "CAD", "date": "2024-03-05", "time": "14:30", "price": 96500 },
+    { "sym": "PANW", "amount": 2500, "currency": "USD", "date": "2025-01-15" },
+    { "sym": "ETH", "qty": 0.5, "price": 4200, "currency": "CAD", "date": "2025-06-01" }
+  ]
+  ```
+
+  `sym` is BTC, ETH, XRP, SOL, PAXG, XAUT, PANW or SP500 (SPY / S&P500 / SPX also mean
+  SP500; `symbol`, `coin`, `asset` and `ticker` are accepted names). `amount` is what you
+  spent in `currency` (AED, CAD, USDT; USD counts as USDT; missing = the currency selected
+  in the corner), or give `qty` (units) with `price` instead. `date` is YYYY-MM-DD (an ISO
+  stamp like `2024-03-05T14:30` sets the time too); `time` HH:MM and `price` (per unit, in
+  the trade's currency; also `buyPrice`, `paid`, `unitPrice`) are optional. Rows with an
+  unknown asset, a date outside the price history or no amount are listed and skipped; a
+  trade identical to an existing entry is skipped as already there. Nothing is removed.
 - **Totals in every currency.** What you own, what you put in, and profit/loss are
   shown in AED, CAD and USDT side by side. "Put in" converts your spend at the buy
   date's FX rate - the money you actually parted with, not a moving target.
@@ -65,7 +89,7 @@ Open `index.html`, or serve the folder statically:
 python -m http.server 8899
 ```
 
-Hosted at: https://offport.github.io/kryptonite-profile/
+Hosted at: https://offport.github.io/KryptoniteProfile/
 
 **Cross-device:** your encrypted vault lives only in the browser it was made in (per-origin
 localStorage, never on GitHub). To use it on another device, press **Backup** to download the
